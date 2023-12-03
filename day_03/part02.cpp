@@ -42,7 +42,7 @@ int main()
 							while (l_copy - 1 >= 0 && isdigit(lines[k][--l_copy]))
 								num = lines[k][l_copy] + num;
 
-							if (num.size() > 0) l = l_copy + num.size();
+							if (num.size() > 0) l = l_copy + num.size() + 1;
 
 							gears.push_back(std::stoi(num));
 						}
