@@ -11,13 +11,9 @@ fn traverse(current_number: usize, matches_vec : &Vec<u32>) -> u32
         return sum;
     }
     
-    for i in 1..matches_vec[current_number] as usize + 1
+    for i in 0..matches_vec[current_number] as usize
     {
-        if current_number + i >= matches_vec.len()
-        {
-            break;
-        }
-        sum += traverse(current_number + i, matches_vec);
+        sum += traverse(current_number + i + 1, matches_vec);
     }
 
     sum
