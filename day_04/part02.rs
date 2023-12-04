@@ -2,26 +2,33 @@ use core::time;
 use std::{collections::HashSet, fs::File, io::BufReader};
 use std::io::BufRead;
 
-fn traverse(current_number: usize, matches_vec : &Vec<u32>) -> u32
+fn traverse(current_number: usize, matches_vec : &Vec<u32>, memo : &mut Vec<u32>) -> u32
 {
     let mut sum = 1;
+
 
     if matches_vec[current_number] == 0
     {
         return sum;
     }
+
+    if memo[current_number] != 0
+    {
+        return memo[current_number];
+    }
     
     for i in 0..matches_vec[current_number] as usize
     {
-        sum += traverse(current_number + i + 1, matches_vec);
+        sum += traverse(current_number + i + 1, &matches_vec, memo);
     }
 
+    memo[current_number] = sum;
     sum
 }
 
 fn main() 
 { 
-    //let start = std::time::Instant::now();
+    let start = std::time::Instant::now();
     let file = File::open("./input.txt").expect("Unable to open the file");
 
     let buff_read = BufReader::new(file);
@@ -53,15 +60,17 @@ fn main()
         matches_vec.push(matches);
         line_number += 1;
     }
+    let mut memo : Vec<u32> = vec![0; line_number];
 
     for i in 0..line_number
     {
-        sum += traverse(i, &matches_vec);
+        sum += traverse(i, &matches_vec, &mut memo);
     }
+    println!("{}", memo.len());
 
     println!("Sum: {}", sum);
 
-    //let duration = start.elapsed();
-    //println!("Time elapsed: {:?}", duration);
+    let duration = start.elapsed();
+    println!("Time elapsed: {:?}", duration);
 
 }
