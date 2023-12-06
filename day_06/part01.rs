@@ -13,38 +13,20 @@ fn main()
     let time : &Vec<usize> = &data[0];
     let distance : &Vec<usize> = &data[1];
     
-    let mut result : i32 = 1;
+    let mut result : i64 = 1;
 
     for i in 0..time.len()
     {
-        // -x^2 + t
+        let mut unique_ways : i64 = 0;
 
-        let x : i32 = time[i] as i32;
-        let dst : i32 = distance[i] as i32;
-        let mid : i32 = x / 2;
 
-        let mut left : i32 = mid;
-        let mut right : i32 = mid + 1;
+        let delta_sqrt: f64 = ((time[i] as f64 * time[i] as f64) - (4 as f64 * distance[i] as f64)).sqrt();
+        let x1 : f64 = (time[i] as f64 + delta_sqrt) / 2.0;
+        let x2 : f64 = (time[i] as f64 - delta_sqrt) / 2.0;
+        let x1: i64 = x1.ceil() as i64;
+        let x2: i64 = x2.floor() as i64;
 
-        let mut unique_ways : i32 = 0;
-
-        let mut current_distance : i32 = -mid.pow(2) + x * left;
-
-        while left >= 0 && current_distance > dst
-        {
-            unique_ways += 1;
-            left -= 1;
-            current_distance = -left.pow(2) + x * left;
-        }
-
-        current_distance = -mid.pow(2) + x * right;
-
-        while right <= x && current_distance > dst
-        {
-            unique_ways += 1;
-            right += 1;
-            current_distance = -right.pow(2) + x * right;
-        }
+        unique_ways += x1 - x2 - 1;
 
         result *= unique_ways;
     }

@@ -1,4 +1,3 @@
-use std::cmp::min;
 
 const FILE_DATA : &str = include_str!("./input.txt");
 
@@ -13,42 +12,19 @@ fn main()
     let time : &str = &data[0].iter().map(|n| n.to_string()).collect::<Vec<String>>().join("");
     let distance : &str = &data[1].iter().map(|n| n.to_string()).collect::<Vec<String>>().join("");
     
-    let mut result : i64 = 1;
+    let time : f64 = time.parse::<f64>().unwrap();
+    let dist : f64 = distance.parse::<f64>().unwrap();
 
-    let x : i64 = time.parse::<i64>().unwrap();
-    let dst : i64 = distance.parse::<i64>().unwrap();
-    let p : i64 = x / 2;
+    let delta_sqrt: f64 = ((time * time) - (4 as f64 * dist)).sqrt();
 
-    let mut unique_ways : i64 = 0;
+    let x1 : f64 = (time + delta_sqrt) / 2.0;
+    let x2 : f64 = (time - delta_sqrt) / 2.0;
 
-    let mut start : i64 = 0;
-    let mut end : i64 = p;
+    let x1: i64 = x1.ceil() as i64;
+    let x2: i64 = x2.floor() as i64;
 
-    let mut margin : i64 = 0;
-    while start <= end
-    {
-        let mid : i64 = (start + end) / 2;
-        let current_distance : i64 = -mid.pow(2) + x * mid;
-        
-        if current_distance > dst
-        {
-            margin = mid;
-            end = mid - 1;
-        }
-        else if current_distance < dst
-        {
-            start = mid + 1;
-        }
-        else {
-            break;
-        }
-    }
-    
-    unique_ways  += p - margin;
-    unique_ways *= 2;
+    let unique_ways : i64 = x1 - x2 - 1;
 
-    result *= unique_ways + 1;
-
-    println!("{:?}",result);
+    println!("{}",unique_ways);
     println!("{:?}",time_start.elapsed());
 }
