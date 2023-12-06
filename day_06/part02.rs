@@ -18,7 +18,9 @@ fn main()
     let x : i64 = time.parse::<i64>().unwrap();
     let dst : i64 = distance.parse::<i64>().unwrap();
     let p : i64 = x / 2;
+
     let mut unique_ways : i64 = 0;
+
     let mut start : i64 = 0;
     let mut end : i64 = p;
 
@@ -27,6 +29,7 @@ fn main()
     {
         let mid : i64 = (start + end) / 2;
         let current_distance : i64 = -mid.pow(2) + x * mid;
+        
         if current_distance > dst
         {
             margin = mid;
@@ -40,29 +43,11 @@ fn main()
             break;
         }
     }
-    end = x;
-    start = p + 1;
     
-    unique_ways  += p - margin + 1;
-    
-    while start <= end
-    {
-        let mid : i64 = (start + end) / 2;
-        let current_distance : i64 = -mid.pow(2) + x * mid;
+    unique_ways  += p - margin;
+    unique_ways *= 2;
 
-        if current_distance > dst{
-            margin = mid;
-            start = mid + 1;
-        }
-        else if current_distance < dst{
-            end = mid - 1;
-        }
-        else{
-            break;
-        }
-    }
-    unique_ways += margin - p;
-    result *= unique_ways;
+    result *= unique_ways + 1;
 
     println!("{:?}",result);
     println!("{:?}",time_start.elapsed());
