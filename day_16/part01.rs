@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 const FILE_DATA : &str = include_str!("input.txt");
 
-fn up(position : (usize, usize)) -> Option<(usize, usize)>
+fn up(position : (isize, isize)) -> Option<(isize, isize)>
 {
     if position.0 > 0{
         Some((position.0 - 1, position.1))
@@ -11,11 +11,11 @@ fn up(position : (usize, usize)) -> Option<(usize, usize)>
         None
     }
 }
-fn down(position : (usize, usize)) -> Option<(usize, usize)>
+fn down(position : (isize, isize)) -> Option<(isize, isize)>
 {
     Some((position.0 + 1, position.1))
 }
-fn left(position : (usize, usize)) -> Option<(usize, usize)>
+fn left(position : (isize, isize)) -> Option<(isize, isize)>
 {
     if position.1 > 0{
         Some((position.0, position.1 - 1))
@@ -24,34 +24,34 @@ fn left(position : (usize, usize)) -> Option<(usize, usize)>
         None
     }
 }
-fn right(position : (usize, usize)) -> Option<(usize, usize)>
+fn right(position : (isize, isize)) -> Option<(isize, isize)>
 {
     Some((position.0, position.1 + 1))
 }
 
-fn traverse<F>(map : &Vec<Vec<char>>, visited : &mut Vec<Vec<char>>, current_position : Option<(usize, usize)>, mut previous_position :(usize,usize), dir : F, hash : &mut HashMap<(usize, usize), (usize,usize)>)
-where F : Fn((usize,usize)) -> Option<(usize, usize)>
+fn traverse<F>(map : &Vec<Vec<char>>, visited : &mut Vec<Vec<char>>, current_position : Option<(isize, isize)>, previous_position :(isize,isize), dir : F, hash : &mut HashMap<(isize, isize), (isize,isize)>)
+where F : Fn((isize,isize)) -> Option<(isize, isize)>
 {
     let mut current_position = match current_position {
         Some(position) => position,
         None => return,
     };
 
-    if current_position.0 >= map.len() || current_position.1 >= map[0].len(){
+    if current_position.0 >= map.len() as isize || current_position.1 >= map[0].len() as isize{
         return;
     }
 
-    visited[current_position.0][current_position.1] = '#';  
+    visited[current_position.0 as usize][current_position.1 as usize] = '#';  
 
-    let mut new_position: Option<(usize, usize)> = dir(current_position);
+    let mut new_position: Option<(isize, isize)> = dir(current_position);
 
     while let Some(pos) = new_position {
-        if pos.0 >= map.len() || pos.1 >= map[0].len() || map[current_position.0][current_position.1] != '.' {
+        if pos.0 >= map.len() as isize || pos.1 >= map[0].len() as isize || map[current_position.0 as usize][current_position.1 as usize] != '.' {
             break;
         }
         current_position = pos;
 
-        visited[current_position.0][current_position.1] = '#';
+        visited[current_position.0 as usize][current_position.1 as usize] = '#';
         
         new_position = dir(pos);
     }
@@ -64,11 +64,11 @@ where F : Fn((usize,usize)) -> Option<(usize, usize)>
 
     hash.insert(previous_position, current_position);
 
-    if current_position.0 >= map.len() || current_position.1 >= map[0].len(){
+    if current_position.0 >= map.len() as isize || current_position.1 >= map[0].len() as isize{
         return;
     }
 
-    let ch = map[current_position.0][current_position.1];
+    let ch = map[current_position.0 as usize][current_position.1 as usize];
 
     let (x, y) = current_position;
     let (x_1, y_1) = previous_position;
@@ -141,18 +141,16 @@ fn main()
     }).collect::<Vec<Vec<char>>>();
 
     let mut visited : Vec<Vec<char>> = vec![vec!['.'; map[0].len()]; map.len()];
-    let mut hash : HashMap<(usize, usize), (usize, usize)> = HashMap::new();
+    let mut hash : HashMap<(isize, isize), (isize, isize)> = HashMap::new();
 
+    traverse(&map, &mut visited, Some((0, 0)), (0, -1), right, &mut hash);
 
-
-    traverse(&map, &mut visited, Some((0, 0)), (0, 0), right, &mut hash);
-
-     for line in visited.iter(){
-        for ch in line.iter(){
-             print!("{} ", ch);
-        }
-         println!();
-    }
+    // for line in visited.iter(){
+    //     for ch in line.iter(){
+    //          print!("{} ", ch);
+    //     }
+    //      println!();
+    // }
 
     let sum = visited.iter().map(|line|{
         line.iter().filter(|ch| **ch == '#').count()
